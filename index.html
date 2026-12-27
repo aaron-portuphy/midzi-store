@@ -232,6 +232,21 @@ footer{background:var(--dark);color:#a9afbd;margin-top:clamp(40px,6vw,80px)}
 .toast.on{transform:translate(-50%,0)}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* scroll effects */
+#prog{position:fixed;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#f4b301,#f07a1a,#d62a2a,#1f3a8b);transform-origin:0 50%;transform:scaleX(0);z-index:60;pointer-events:none}
+header.site{transition:box-shadow .3s}
+header.site.sc{box-shadow:0 12px 30px #0007}
+.fx .rv{opacity:0;translate:0 34px;transition:opacity .85s cubic-bezier(.2,.7,.2,1) var(--d,0s),translate .85s cubic-bezier(.2,.7,.2,1) var(--d,0s),scale .85s cubic-bezier(.2,.7,.2,1) var(--d,0s)}
+.fx .rv.zm{translate:none;scale:.9}
+.fx .rv.sl{translate:60px 0}
+.fx .rv.in{opacity:1;translate:0 0;scale:1}
+@keyframes flo{0%,100%{translate:0 0}50%{translate:0 -14px}}
+.fx .hpic img{animation:flo 6s ease-in-out infinite}
+.hpic,.fd img{will-change:transform}
+.cc{transition:box-shadow .35s}
+.cc:hover{box-shadow:0 22px 40px -18px #0b0d1255}
+@media(prefers-reduced-motion:reduce){.fx .rv{opacity:1;translate:none;scale:none;transition:none}.fx .hpic img{animation:none}}
 </style>
 </head>
 <body>
@@ -612,6 +627,74 @@ document.querySelectorAll('.track').forEach(t => t.addEventListener('keydown', e
 addEventListener('hashchange', route);
 drawCart(); route();
 }
+</script>
+<script>
+(() => {
+  const rm = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : {matches: true};
+  const bar = document.createElement('div'); bar.id = 'prog'; bar.setAttribute('aria-hidden', 'true'); document.body.prepend(bar);
+  const hdr = document.querySelector('header.site'), hp = document.querySelector('.hpic'), fdi = document.querySelector('.fd img');
+  let busy = false;
+  function frame() {
+    busy = false;
+    const y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
+    bar.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, y / max) : 0) + ')';
+    hdr.classList.toggle('sc', y > 8);
+    if (rm.matches) return;
+    if (hp && y < innerHeight * 1.3) hp.style.transform = 'translate3d(0,' + (y * 0.18).toFixed(1) + 'px,0)';
+    if (fdi && fdi.offsetParent) {
+      const r = fdi.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < innerHeight) {
+        const c = (r.top + r.height / 2 - innerHeight / 2) / innerHeight;
+        fdi.style.transform = 'translate3d(0,' + (c * -50).toFixed(1) + 'px,0) rotate(' + (c * -8).toFixed(2) + 'deg)';
+      }
+    }
+  }
+  function onScroll() { if (!busy) { busy = true; requestAnimationFrame(frame); } }
+  addEventListener('scroll', onScroll, {passive: true});
+  addEventListener('resize', onScroll);
+  addEventListener('hashchange', onScroll);
+  frame();
+  if (rm.matches || !('IntersectionObserver' in window)) return;
+  document.documentElement.classList.add('fx');
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  }), {rootMargin: '0px 0px -6% 0px', threshold: 0.12});
+  const groups = [
+    ['.hero small, .hero h1, .hero p, .hero .spec, .hero .row', 0.09, ''],
+    ['.hpic', 0, 'zm'],
+    ['.sh', 0, ''],
+    ['#grid .cc', 0.07, ''],
+    ['.fd .tx', 0, ''],
+    ['.fd', 0, 'zm'],
+    ['#popt .pt', 0.08, 'sl'],
+    ['.intro > *', 0.12, ''],
+    ['.pil > *', 0.09, ''],
+    ['.conf .cf', 0.1, ''],
+    ['.faq > div:first-child, .faq details', 0.06, ''],
+    ['#pview .in > *', 0.1, ''],
+    ['.abh .in > *', 0.1, ''],
+    ['.two > *', 0.1, ''],
+    ['.vals > *', 0.08, ''],
+    ['.serve span', 0.05, ''],
+    ['footer .ft > *', 0.08, ''],
+    ['footer .big', 0, 'zm']
+  ];
+  function scan() {
+    groups.forEach(([sel, step, extra]) => {
+      let i = 0;
+      document.querySelectorAll(sel).forEach(el => {
+        if (el.dataset.rv) return;
+        el.dataset.rv = '1';
+        el.classList.add('rv'); if (extra) el.classList.add(extra);
+        el.style.setProperty('--d', (Math.min(i++, 6) * step).toFixed(2) + 's');
+        io.observe(el);
+      });
+    });
+  }
+  scan();
+  let q = false;
+  new MutationObserver(() => { if (!q) { q = true; requestAnimationFrame(() => { q = false; scan(); }); } }).observe(document.body, {childList: true, subtree: true});
+})();
 </script>
 </body>
 </html>
