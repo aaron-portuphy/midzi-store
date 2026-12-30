@@ -70,7 +70,7 @@ nav.top a:hover,nav.top a[aria-current=true]{border-color:var(--yel)}
 .hero{position:relative;overflow:hidden;background:var(--navy);margin-top:-78px}
 @media(max-width:980px){.hero{margin-top:-64px}}
 .slides{display:flex;transition:transform .8s cubic-bezier(.7,0,.2,1)}
-.slide{flex:0 0 100%;min-height:clamp(560px,72vh,700px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:30px;padding:118px max(24px,calc((100% - 1340px)/2)) 70px;color:#fff;background:var(--bg)}
+.slide{flex:0 0 100%;min-height:clamp(560px,72vh,700px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:30px;padding:118px max(100px,calc((100% - 1200px)/2)) 76px;color:#fff;background:var(--bg)}
 .slide .tx small{display:inline-block;font-weight:600;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--ac,#ffd56b);margin-bottom:16px}
 .slide h2{font-size:clamp(40px,5.2vw,72px);font-weight:800;line-height:1.02;letter-spacing:-.025em;max-width:11em}
 .slide p{font-size:18px;color:#ffffffcc;max-width:30em;margin:20px 0 26px}
@@ -83,7 +83,7 @@ nav.top a:hover,nav.top a[aria-current=true]{border-color:var(--yel)}
 .slide .pic{display:flex;justify-content:center}
 .slide .pic img{max-height:460px;width:auto;max-width:100%;object-fit:contain;filter:drop-shadow(0 40px 40px #000a)}
 .slide .pic.ph img{border-radius:22px;max-height:440px;box-shadow:0 40px 70px -20px #000c}
-@media(max-width:860px){.slide{grid-template-columns:minmax(0,1fr);padding-top:96px;text-align:left}.slide .pic{order:-1}.slide .pic img{max-height:240px}}
+@media(max-width:860px){.slide{grid-template-columns:minmax(0,1fr);padding:96px 24px 76px;text-align:left}.slide .pic{order:-1}.slide .pic img{max-height:240px}}
 .harr{position:absolute;top:50%;translate:0 -50%;width:50px;height:50px;border-radius:50%;border:0;background:#ffffff2e;color:#fff;display:grid;place-items:center;backdrop-filter:blur(6px);z-index:3}
 .harr:hover{background:#ffffff4d}
 .harr.l{left:24px}.harr.r{right:24px}
@@ -121,7 +121,7 @@ nav.top a:hover,nav.top a[aria-current=true]{border-color:var(--yel)}
 /* category bento */
 .bento{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 .tile{position:relative;display:block;border-radius:var(--r);overflow:hidden;aspect-ratio:16/10;color:#fff;text-decoration:none;background:#222}
-.tile.wide{grid-column:1/-1;aspect-ratio:auto;height:clamp(300px,38vw,490px)}
+.tile.wide{grid-column:1/-1;aspect-ratio:auto;height:clamp(280px,32vw,430px)}
 .tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .9s cubic-bezier(.2,.7,.2,1)}
 .tile:hover img{transform:scale(1.05)}
 .tile:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#000a 0%,#0000 45%,#0006 100%)}
@@ -166,7 +166,7 @@ nav.top a:hover,nav.top a[aria-current=true]{border-color:var(--yel)}
 .gs{scroll-snap-align:center;position:relative;border-radius:18px;overflow:hidden;aspect-ratio:16/10;text-decoration:none;color:#fff;background:#222;transition:opacity .4s,scale .4s}
 .gs img{width:100%;height:100%;object-fit:cover}
 .gs:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#000b,#0000 50%)}
-.gs span{position:absolute;z-index:1;left:28px;bottom:24px;font-size:clamp(18px,2vw,26px);font-weight:600}
+.gs span{position:absolute;z-index:1;left:28px;right:130px;bottom:24px;font-size:clamp(18px,2vw,26px);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gs b{position:absolute;z-index:1;right:24px;bottom:24px;background:#fff;color:#111;border-radius:999px;padding:6px 14px;font-weight:600}
 .gs:not(.cur){opacity:.55;scale:.94}
 .gnav{display:flex;justify-content:center;gap:12px;margin-top:26px}
@@ -323,8 +323,8 @@ footer{background:var(--blk);color:#b9bdc6;margin-top:70px}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-truck" viewBox="0 0 24 24"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></symbol>
   <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v6c0 4.2 3 7.4 7 9 4-1.6 7-4.8 7-9V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
-  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol>
-  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5v14l12-7z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6.5" y="5" width="3.5" height="14" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="5" width="3.5" height="14" rx="1" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5v14l12-7z" fill="currentColor"/></symbol>
   <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8L3 12Z"/><circle cx="7.5" cy="8.5" r="1.3"/></symbol>
 </svg>
 
