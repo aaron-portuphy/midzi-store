@@ -123,7 +123,7 @@ nav.top a:hover,nav.top a[aria-current=true]{border-color:var(--yel)}
 .tile{position:relative;display:block;border-radius:var(--r);overflow:hidden;aspect-ratio:16/10;color:#fff;text-decoration:none;background:#15161a;isolation:isolate}
 .tile.wide{grid-column:1/-1;aspect-ratio:auto;height:clamp(280px,32vw,430px)}
 .tile .bgb{position:absolute;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);object-fit:cover;filter:blur(28px) brightness(.55) saturate(1.2);z-index:-1}
-.tile .fg{position:absolute;right:5%;top:9%;bottom:9%;height:82%;width:auto;max-width:56%;object-fit:contain;border-radius:12px;box-shadow:0 24px 50px -16px #000c;transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+.tile .fg{position:absolute;right:5%;top:50%;translate:0 -50%;height:auto;width:auto;max-height:82%;max-width:56%;border-radius:12px;box-shadow:0 24px 50px -16px #000c;transition:transform .9s cubic-bezier(.2,.7,.2,1)}
 .tile.wide .fg{max-width:48%;right:6%}
 .tile:hover .fg{transform:scale(1.04) rotate(-.6deg)}
 .tile:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0008 0%,#0000 55%);z-index:-1}
@@ -133,7 +133,7 @@ nav.top a:hover,nav.top a[aria-current=true]{border-color:var(--yel)}
 .tile .go{position:absolute;z-index:1;left:36px;bottom:26px;display:inline-flex;align-items:center;gap:8px;font-weight:500;background:#ffffffe6;color:#111;border-radius:999px;padding:9px 18px;transition:background .2s}
 .tile:hover .go{background:var(--yel)}
 .tile .go .i{width:16px;height:16px}
-@media(max-width:700px){.bento{grid-template-columns:minmax(0,1fr)}.tile,.tile.wide{height:auto;aspect-ratio:4/3}.tile h3,.tile.wide h3{left:22px;top:20px;right:22px;font-size:22px}.tile .sub{display:none}.tile .go{left:22px;bottom:18px}.tile .fg,.tile.wide .fg{right:50%;translate:50% 0;top:auto;bottom:70px;height:58%;max-width:80%}.tile:after{background:linear-gradient(180deg,#0007,#0000 40%)}}
+@media(max-width:700px){.bento{grid-template-columns:minmax(0,1fr)}.tile,.tile.wide{height:auto;aspect-ratio:4/3}.tile h3,.tile.wide h3{left:22px;top:20px;right:22px;font-size:22px}.tile .sub{display:none}.tile .go{left:22px;bottom:18px}.tile .fg,.tile.wide .fg{right:50%;translate:50% 0;top:auto;bottom:72px;max-height:56%;max-width:80%}.tile:after{background:linear-gradient(180deg,#0007,#0000 40%)}}
 
 /* product cards */
 .pgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:40px 40px}
