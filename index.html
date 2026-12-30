@@ -6,6 +6,7 @@
 <title>Midzi Supplies store</title>
 <meta name="description" content="Midzi Supplies: car safety, home safety and comfort essentials in Ghana. Order on WhatsApp.">
 <link rel="icon" href="favicon.ico" sizes="any">
+<script src="js/config.js"></script>
 <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -508,7 +509,7 @@ footer{background:var(--blk);color:#b9bdc6;margin-top:70px}
   <div class="in fcols">
     <div class="brand"><img src="img/midzi-logo-white.png" alt="Midzi Supplies"><p class="tagl">Life made easier.</p><p>Car safety, home safety and comfort essentials, delivered in Ghana. Part of ConnectedMidzi.</p></div>
     <div><h5>Shop</h5><ul id="fcats"></ul></div>
-    <div><h5>Our company</h5><ul><li><a href="#about">About us</a></li><li><a href="#faq">FAQs</a></li><li>Part of ConnectedMidzi</li></ul></div>
+    <div><h5>Our company</h5><ul><li><a href="#about">About us</a></li><li><a href="#faq">FAQs</a></li><li><a href="affiliate.html">Become an affiliate</a></li><li>Part of ConnectedMidzi</li></ul></div>
     <div><h5>Contact</h5><ul><li><a href="https://wa.me/233249612084" target="_blank" rel="noopener">WhatsApp +233 24 961 2084</a></li><li>Ghana</li><li>Prices in Ghana cedis (GH₵)</li></ul></div>
   </div>
   <div class="in copy"><span>© 2026 Midzi Supplies, part of ConnectedMidzi.</span><span>Delivery fee confirmed on WhatsApp.</span></div>
@@ -607,8 +608,27 @@ const ced = n => 'GH₵ ' + n.toLocaleString('en-GH');
 const byId = id => P.find(p => p.id === id);
 const catOf = id => CATS.find(c => c.id === id);
 const first = t => t.split(/(?<=\.)\s/)[0];
+// Affiliate referral: a ?ref=CODE link is remembered for 30 days and added to WhatsApp orders.
+const REF = (() => {
+  const KEY = 'midzi-ref', DAYS = 30;
+  let code = null;
+  try {
+    const u = new URL(location.href);
+    const q = (u.searchParams.get('ref') || '').trim().toUpperCase();
+    if (/^[A-Z0-9]{4,12}$/.test(q)) {
+      localStorage.setItem(KEY, JSON.stringify({c: q, t: Date.now()}));
+      const prod = (location.hash.match(/^#p-([a-z0-9-]+)/) || [])[1] || null;
+      const cfg = window.MIDZI_SUPABASE || {};
+      if (cfg.url && cfg.key) fetch(cfg.url + '/rest/v1/rpc/track_click', {method: 'POST', headers: {apikey: cfg.key, 'Content-Type': 'application/json'}, body: JSON.stringify({p_code: q, p_product: prod})}).catch(() => {});
+    }
+    if (u.searchParams.has('ref')) { u.searchParams.delete('ref'); history.replaceState(null, '', u.pathname + u.search + location.hash); }
+    const st = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (st && st.c && Date.now() - st.t < DAYS * 864e5) code = st.c; else localStorage.removeItem(KEY);
+  } catch (e) {}
+  return code;
+})();
 const waUrl = t => 'https://wa.me/' + WA + '?text=' + encodeURIComponent(t);
-const waMsg = lines => waUrl(`Hello Midzi Supplies, I'd like to order:\n${lines.map(([p, q]) => `${q} x ${p.name} (${ced(p.price * q)})`).join('\n')}\nTotal: ${ced(lines.reduce((s, [p, q]) => s + p.price * q, 0))}\nPlease confirm stock and delivery.`);
+const waMsg = lines => waUrl(`Hello Midzi Supplies, I'd like to order:\n${lines.map(([p, q]) => `${q} x ${p.name} (${ced(p.price * q)})`).join('\n')}\nTotal: ${ced(lines.reduce((s, [p, q]) => s + p.price * q, 0))}${REF ? '\nReferral code: ' + REF : ''}\nPlease confirm stock and delivery.`);
 const arrow = '<span class="dot"><svg class="i"><use href="#i-r"/></svg></span>';
 
 let cart = {};
