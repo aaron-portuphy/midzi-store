@@ -70,12 +70,14 @@
   <section id="profile" class="hide">
     <div class="card" style="max-width:520px">
       <h2>Finish your application</h2>
+      <p class="lead" style="font-size:15px;margin:-4px 0 14px">You're signed in as <b id="pemail"></b>. Add your details to apply.</p>
       <form id="fprof">
         <label for="pname">Full name</label><input id="pname" required minlength="2" maxlength="80">
         <label for="pphone">WhatsApp number</label><input id="pphone" required minlength="7" maxlength="20" inputmode="tel">
         <label for="pmomo">Mobile money number <small>(optional)</small></label><input id="pmomo" maxlength="20" inputmode="tel">
         <button class="btn yl full" type="submit">Apply to join</button><p class="msg" id="mprof"></p>
       </form>
+      <p style="margin-top:16px;font-size:15px">Already an affiliate? <button class="linkbtn" type="button" id="other" style="margin-top:0">Sign in with your affiliate account</button></p>
     </div>
   </section>
 
@@ -106,7 +108,7 @@
   </section>
 
 </div></main>
-<p class="foot">© 2026 Midzi Supplies, part of ConnectedMidzi. Life made easier.</p>
+<p class="foot">© 2026 Midzi Supplies. Life made easier.</p>
 <script>
 (() => {
   const {sb, ready, $, esc, ced, day, PRODUCTS, link, copy, toast, err} = MZ;
@@ -180,6 +182,7 @@
   };
 
   $('out').onclick = async () => { await sb.auth.signOut(); me = null; show('auth'); };
+  $('other').onclick = async () => { await sb.auth.signOut(); me = null; localStorage.removeItem('midzi-aff-pending'); show('auth'); tab(false); $('iemail').focus(); };
 
   async function load() {
     const {data: {session}} = await sb.auth.getSession();
@@ -189,7 +192,7 @@
     if (!aff) {
       const pend = JSON.parse(localStorage.getItem('midzi-aff-pending') || 'null');
       if (pend) { try { await saveProfile(pend); return load(); } catch (x) {} }
-      show('profile'); return;
+      $('pemail').textContent = session.user.email || ''; show('profile'); return;
     }
     me = aff; show('dash'); render();
   }
