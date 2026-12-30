@@ -120,16 +120,20 @@ nav.top a:hover,nav.top a[aria-current=true]{border-color:var(--yel)}
 
 /* category bento */
 .bento{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
-.tile{position:relative;display:block;border-radius:var(--r);overflow:hidden;aspect-ratio:16/10;color:#fff;text-decoration:none;background:#222}
+.tile{position:relative;display:block;border-radius:var(--r);overflow:hidden;aspect-ratio:16/10;color:#fff;text-decoration:none;background:#15161a;isolation:isolate}
 .tile.wide{grid-column:1/-1;aspect-ratio:auto;height:clamp(280px,32vw,430px)}
-.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .9s cubic-bezier(.2,.7,.2,1)}
-.tile:hover img{transform:scale(1.05)}
-.tile:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#000a 0%,#0000 45%,#0006 100%)}
-.tile h3{position:absolute;z-index:1;left:36px;top:28px;font-size:clamp(20px,2vw,26px);font-weight:600}
+.tile .bgb{position:absolute;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);object-fit:cover;filter:blur(28px) brightness(.55) saturate(1.2);z-index:-1}
+.tile .fg{position:absolute;right:5%;top:9%;bottom:9%;height:82%;width:auto;max-width:56%;object-fit:contain;border-radius:12px;box-shadow:0 24px 50px -16px #000c;transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+.tile.wide .fg{max-width:48%;right:6%}
+.tile:hover .fg{transform:scale(1.04) rotate(-.6deg)}
+.tile:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0008 0%,#0000 55%);z-index:-1}
+.tile h3{position:absolute;z-index:1;left:36px;top:28px;right:60%;font-size:clamp(20px,2vw,26px);font-weight:600}
+.tile.wide h3{font-size:clamp(24px,2.6vw,36px);right:55%}
+.tile .sub{position:absolute;left:36px;top:calc(28px + 2.6em);right:60%;font-size:15px;color:#ffffffc4;line-height:1.45}
 .tile .go{position:absolute;z-index:1;left:36px;bottom:26px;display:inline-flex;align-items:center;gap:8px;font-weight:500;background:#ffffffe6;color:#111;border-radius:999px;padding:9px 18px;transition:background .2s}
 .tile:hover .go{background:var(--yel)}
 .tile .go .i{width:16px;height:16px}
-@media(max-width:700px){.bento{grid-template-columns:minmax(0,1fr)}.tile h3{left:22px;top:20px}.tile .go{left:22px;bottom:18px}}
+@media(max-width:700px){.bento{grid-template-columns:minmax(0,1fr)}.tile,.tile.wide{height:auto;aspect-ratio:4/3}.tile h3,.tile.wide h3{left:22px;top:20px;right:22px;font-size:22px}.tile .sub{display:none}.tile .go{left:22px;bottom:18px}.tile .fg,.tile.wide .fg{right:50%;translate:50% 0;top:auto;bottom:70px;height:58%;max-width:80%}.tile:after{background:linear-gradient(180deg,#0007,#0000 40%)}}
 
 /* product cards */
 .pgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:40px 40px}
@@ -403,11 +407,11 @@ footer{background:var(--blk);color:#b9bdc6;margin-top:70px}
   <section class="sec in" id="cats">
     <h2 class="st">Shop Midzi by category</h2>
     <div class="bento">
-      <a class="tile wide" href="#car"><img src="img/jump-starter.jpg" alt="" loading="lazy"><h3>Car Safety</h3><span class="go">Shop car safety<svg class="i"><use href="#i-r"/></svg></span></a>
-      <a class="tile" href="#home-safety"><img src="img/fire-blanket.jpg" alt="" loading="lazy" style="object-position:50% 30%"><h3>Home Safety</h3><span class="go">Shop home safety<svg class="i"><use href="#i-r"/></svg></span></a>
-      <a class="tile" href="#comfort"><img src="img/pillows.jpg" alt="" loading="lazy"><h3>Comfort</h3><span class="go">Shop comfort<svg class="i"><use href="#i-r"/></svg></span></a>
-      <a class="tile" href="#p-corner-guards"><img src="img/guards-3.jpg" alt="" loading="lazy"><h3>Child-safe corner guards</h3><span class="go">GH₵ 20 for 6<svg class="i"><use href="#i-r"/></svg></span></a>
-      <a class="tile" href="#p-emergency-kit"><img src="img/kit-open.jpg" alt="" loading="lazy" style="object-position:50% 45%"><h3>The complete road kit</h3><span class="go">GH₵ 890 for the set<svg class="i"><use href="#i-r"/></svg></span></a>
+      <a class="tile wide" href="#car"><img class="bgb" src="img/jump-starter.jpg" alt="" aria-hidden="true" loading="lazy"><img class="fg" src="img/jump-starter.jpg" alt="" loading="lazy"><h3>Car Safety</h3><p class=sub>Jump starters, a tyre inflator set and door sill protection for your car.</p><span class="go">Shop car safety<svg class="i"><use href="#i-r"/></svg></span></a>
+      <a class="tile" href="#home-safety"><img class="bgb" src="img/fire-blanket.jpg" alt="" aria-hidden="true" loading="lazy"><img class="fg" src="img/fire-blanket.jpg" alt="" loading="lazy"><h3>Home Safety</h3><span class="go">Shop home safety<svg class="i"><use href="#i-r"/></svg></span></a>
+      <a class="tile" href="#comfort"><img class="bgb" src="img/pillows.jpg" alt="" aria-hidden="true" loading="lazy"><img class="fg" src="img/pillows.jpg" alt="" loading="lazy"><h3>Comfort</h3><span class="go">Shop comfort<svg class="i"><use href="#i-r"/></svg></span></a>
+      <a class="tile" href="#p-corner-guards"><img class="bgb" src="img/guards-3.jpg" alt="" aria-hidden="true" loading="lazy"><img class="fg" src="img/guards-3.jpg" alt="" loading="lazy"><h3>Child-safe corner guards</h3><span class="go">GH₵ 20 for 6<svg class="i"><use href="#i-r"/></svg></span></a>
+      <a class="tile" href="#p-emergency-kit"><img class="bgb" src="img/kit-open.jpg" alt="" aria-hidden="true" loading="lazy"><img class="fg" src="img/kit-open.jpg" alt="" loading="lazy"><h3>The complete road kit</h3><span class="go">GH₵ 890 for the set<svg class="i"><use href="#i-r"/></svg></span></a>
     </div>
   </section>
 
