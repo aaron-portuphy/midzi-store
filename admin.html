@@ -29,9 +29,18 @@
         <label for="iemail">Email</label><input id="iemail" type="email" required autocomplete="email">
         <label for="ipass">Password</label><input id="ipass" type="password" required minlength="8" autocomplete="current-password">
         <button class="btn full" type="submit" id="inbtn">Sign in</button>
+        <button class="linkbtn" type="button" id="forgot">Forgot your password?</button><br>
         <button class="linkbtn" type="button" id="mk">First time here? Create your admin login</button>
         <p class="msg" id="min"></p>
       </form>
+    </div>
+  </section>
+
+  <section id="reset" class="hide">
+    <div class="card" style="max-width:460px">
+      <h2>Set a new admin password</h2>
+      <form id="freset"><label for="rpass">New password <small>(at least 8 characters)</small></label><input id="rpass" type="password" required minlength="8" autocomplete="new-password">
+      <button class="btn full" type="submit">Save password</button><p class="msg" id="mreset"></p></form>
     </div>
   </section>
 
@@ -86,7 +95,7 @@
 <script>
 (() => {
   const {sb, ready, $, esc, ced, day, toast, err} = MZ;
-  const show = id => ['soon', 'auth', 'noadmin', 'app'].forEach(s => $(s).classList.toggle('hide', s !== id));
+  const show = id => ['soon', 'auth', 'reset', 'noadmin', 'app'].forEach(s => $(s).classList.toggle('hide', s !== id));
   const say = (id, text, ok) => { const m = $(id); m.textContent = text; m.className = 'msg on ' + (ok ? 'ok' : 'bad'); };
   if (!ready) { show('soon'); return; }
 
@@ -99,6 +108,18 @@
     if (r.error) { say('min', err(r.error)); return; }
     if (creating && !r.data.session) { say('min', 'Check your email to confirm this login, then sign in.', true); return; }
     start();
+  };
+  $('forgot').onclick = async () => {
+    const email = $('iemail').value.trim();
+    if (!email) { say('min', 'Type your email above first.'); return; }
+    const {error} = await sb.auth.resetPasswordForEmail(email, {redirectTo: location.origin + location.pathname});
+    error ? say('min', err(error)) : say('min', 'If that email has a login, a reset link is on its way. Open it on this device.', true);
+  };
+  $('freset').onsubmit = async e => {
+    e.preventDefault();
+    const {error} = await sb.auth.updateUser({password: $('rpass').value});
+    if (error) { say('mreset', err(error)); return; }
+    history.replaceState(null, '', location.pathname); toast('Password saved'); start();
   };
   const signout = async () => { await sb.auth.signOut(); show('auth'); };
   $('out').onclick = signout; $('out2').onclick = signout;
@@ -190,7 +211,8 @@
     error ? say('mset', err(error)) : (say('mset', 'Saved', true), loadAll());
   };
 
-  start();
+  sb.auth.onAuthStateChange(ev => { if (ev === 'PASSWORD_RECOVERY') show('reset'); });
+  if (/type=recovery/.test(location.hash)) show('reset'); else start();
 })();
 </script>
 </body>
