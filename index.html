@@ -359,7 +359,7 @@ footer{background:var(--blk);color:#b9bdc6;margin-top:70px}
           <h2>Ready for a flat battery or a soft tyre</h2>
           <p>Our portable tyre inflator and jump starter comes as one set in a hard carry case, so everything you need on the road lives in your boot.</p>
           <div class="chips"><div class="chip"><b>4 in 1</b><span>functions</span></div><div class="chip"><b>12V</b><span>tyre inflator</span></div><div class="chip"><b>1 case</b><span>everything inside</span></div></div>
-          <div class="row"><span class="price">GH₵ 890</span><a class="btn yl lg" href="#p-emergency-kit">Shop now</a><a class="btn wa lg" data-wa="emergency-kit" href="#" target="_blank" rel="noopener"><svg class="i"><use href="#i-wa"/></svg>Order on WhatsApp</a></div>
+          <div class="row"><span class="price" data-price="emergency-kit">GH₵ 890</span><a class="btn yl lg" href="#p-emergency-kit">Shop now</a><a class="btn wa lg" data-wa="emergency-kit" href="#" target="_blank" rel="noopener"><svg class="i"><use href="#i-wa"/></svg>Order on WhatsApp</a></div>
         </div>
         <div class="pic"><img src="img/cut/kit-case.webp" alt="Portable tyre inflator and jump starter set in its hard carry case"></div>
       </div>
@@ -379,7 +379,7 @@ footer{background:var(--blk);color:#b9bdc6;margin-top:70px}
           <h2>Long drives, easier on your back</h2>
           <p>A neck pillow and a lumbar cushion that strap to your seat and support you through traffic and long trips.</p>
           <div class="chips"><div class="chip"><b>GH₵ 133</b><span>the set of two</span></div><div class="chip"><b>Neck</b><span>+ lower back</span></div></div>
-          <div class="row"><span class="price">GH₵ 133</span><a class="btn yl lg" href="#p-seat-pillows">Shop now</a><a class="btn wa lg" data-wa="seat-pillows" href="#" target="_blank" rel="noopener"><svg class="i"><use href="#i-wa"/></svg>Order on WhatsApp</a></div>
+          <div class="row"><span class="price" data-price="seat-pillows">GH₵ 133</span><a class="btn yl lg" href="#p-seat-pillows">Shop now</a><a class="btn wa lg" data-wa="seat-pillows" href="#" target="_blank" rel="noopener"><svg class="i"><use href="#i-wa"/></svg>Order on WhatsApp</a></div>
         </div>
         <div class="pic"><img src="img/cut/pillows.webp" alt="Car headrest and lumbar support cushions"></div>
       </div>
@@ -602,6 +602,16 @@ const SPECS = {
 };
 const POP = ['emergency-kit','fire-blanket','seat-pillows','corner-guards','jump-starter'];
 const PHOTO = {'emergency-kit':'kit-open','fire-blanket':'fire-blanket','seat-pillows':'pillows','corner-guards':'guards-3','jump-starter':'jump-pouch'};
+// Products come from the admin page's product manager; the list above is the fallback.
+const PKEY = 'midzi-products-v1';
+function useRows(rows) {
+  rows = (rows || []).filter(r => r && r.id && r.name && r.images && r.images.length && ['car', 'home-safety', 'comfort'].includes(r.cat));
+  if (!rows.length) return false;
+  P.splice(0, P.length, ...rows.map(r => ({id: r.id, cat: r.cat, name: r.name, price: Number(r.price), imgs: r.images, lead: r.lead || '', feats: r.feats || [], box: r.box || [], use: r.usage || ''})));
+  rows.forEach(r => { COL[r.id] = r.color; SPECS[r.id] = Array.isArray(r.specs) ? r.specs : []; FEAT[r.id] = (r.card_feats && r.card_feats.length) ? r.card_feats : (r.feats || []).slice(0, 2); if (r.popular_photo) PHOTO[r.id] = r.popular_photo; else delete PHOTO[r.id]; });
+  POP.splice(0, POP.length, ...rows.filter(r => r.popular != null).sort((a, b) => a.popular - b.popular).map(r => r.id));
+  return true;
+}
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ced = n => 'GH₵ ' + n.toLocaleString('en-GH');
@@ -647,7 +657,10 @@ const FEAT = {
   'door-sill-protector':['Guards sills against scuffs','Clear, self-adhesive strip']
 };
 const ISPHOTO = {'guards-3':1};
-const imgTag = (name, alt, extra = '') => `<img src="img/cut/${name}.webp" alt="${alt}"${ISPHOTO[name] ? ' class="ph"' : ''} ${extra}>`;
+try { useRows(JSON.parse(localStorage.getItem(PKEY) || 'null')); } catch (e) {}
+const src = n => /[\/.]/.test(n) ? n : 'img/cut/' + n + '.webp';
+const isPh = n => ISPHOTO[n] || ISPHOTO[String(n).replace(/^.*\/|\.\w+$/g, '')] || /^https?:/.test(n);
+const imgTag = (name, alt, extra = '') => `<img src="${esc(src(name))}" alt="${alt}"${isPh(name) ? ' class="ph"' : ''} ${extra}>`;
 
 const card = p => `<article class="pc">
   <a class="im" href="#p-${p.id}" aria-label="${esc(p.name)}">${imgTag(p.imgs[0], '', 'loading="lazy"')}<span class="tag">${esc(catOf(p.cat).name)}</span></a>
@@ -660,8 +673,13 @@ const card = p => `<article class="pc">
 const navHtml = `<a href="#all">Shop all</a>` + CATS.map(c => `<a href="#${c.id}">${c.name}</a>`).join('') + `<a href="#about">About</a><a href="#faq">FAQs</a>`;
 $('nav').innerHTML = $('mnav').innerHTML = navHtml;
 $('fcats').innerHTML = `<li><a href="#all">Shop all</a></li>` + CATS.map(c => `<li><a href="#${c.id}">${c.name}</a></li>`).join('');
-document.querySelectorAll('[data-wa]').forEach(a => a.href = waMsg([[byId(a.dataset.wa), 1]]));
-$('popt').innerHTML = POP.map(byId).map(p => `<a class="gs" href="#p-${p.id}"><img src="img/${PHOTO[p.id]}.jpg" alt="${esc(p.name)}" loading="lazy"><span>${esc(p.name)}</span><b>${ced(p.price)}</b></a>`).join('');
+const popSrc = p => { const v = PHOTO[p.id]; return v ? (/[\/.]/.test(v) ? v : 'img/' + v + '.jpg') : src(p.imgs[0]); };
+function drawPop() {
+  document.querySelectorAll('[data-wa]').forEach(a => { const p = byId(a.dataset.wa); if (p) a.href = waMsg([[p, 1]]); });
+  document.querySelectorAll('[data-price]').forEach(e => { const p = byId(e.dataset.price); if (p) e.textContent = ced(p.price); });
+  $('popt').innerHTML = POP.map(byId).filter(Boolean).map(p => `<a class="gs" href="#p-${p.id}"><img src="${esc(popSrc(p))}" alt="${esc(p.name)}" loading="lazy"><span>${esc(p.name)}</span><b>${ced(p.price)}</b></a>`).join('');
+}
+drawPop();
 
 function grid(list, title) {
   $('gt').textContent = title;
@@ -729,7 +747,7 @@ function product(p) {
     <div class="crumb"><a href="#">Home</a> / <a href="#${c.id}">${c.name}</a> / ${esc(p.name)}</div>
     <div class="pp">
       <div class="gal"><div class="main">${imgTag(p.imgs[0], esc(p.name), 'id="gmain"')}</div>
-        ${p.imgs.length > 1 ? `<div class="thumbs">${p.imgs.map((i, n) => `<button data-t="${n}" aria-label="Photo ${n + 1}" aria-current="${n === 0}"><img src="img/cut/${i}.webp" alt=""></button>`).join('')}</div>` : ''}</div>
+        ${p.imgs.length > 1 ? `<div class="thumbs">${p.imgs.map((i, n) => `<button data-t="${n}" aria-label="Photo ${n + 1}" aria-current="${n === 0}"><img src="${esc(src(i))}" alt=""></button>`).join('')}</div>` : ''}</div>
       <div class="info">
         <span class="k">${c.name}</span>
         <h1>${esc(p.name)}</h1>
@@ -754,7 +772,7 @@ function product(p) {
   $('qp').onclick = () => setQ(q + 1);
   $('padd').onclick = () => add(p.id, q);
   document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
-    $('gmain').src = 'img/cut/' + p.imgs[+b.dataset.t] + '.webp';
+    $('gmain').src = src(p.imgs[+b.dataset.t]); $('gmain').classList.toggle('ph', !!isPh(p.imgs[+b.dataset.t]));
     document.querySelectorAll('[data-t]').forEach(x => x.setAttribute('aria-current', x === b));
   });
 }
@@ -768,20 +786,20 @@ function search() {
 }
 
 function hdr() { $('hdr').classList.toggle('tr', !$('home').hidden && scrollY < 30); }
-function route() {
+function route(quiet) {
   const h = decodeURIComponent(location.hash.slice(1));
   const p = h.startsWith('p-') && byId(h.slice(2));
   const ab = h === 'about';
   $('home').hidden = !!p || ab; $('pview').hidden = !p; $('aview').hidden = !ab;
   document.querySelectorAll('#nav a,#mnav a').forEach(a => a.setAttribute('aria-current', a.getAttribute('href') === '#' + h));
   hdr();
-  if (p) { product(p); document.title = p.name + ' | Midzi Supplies'; scrollTo(0, 0); return; }
-  if (ab) { document.title = 'About | Midzi Supplies'; scrollTo(0, 0); return; }
+  if (p) { product(p); document.title = p.name + ' | Midzi Supplies'; if (!quiet) scrollTo(0, 0); return; }
+  if (ab) { document.title = 'About | Midzi Supplies'; if (!quiet) scrollTo(0, 0); return; }
   document.title = 'Midzi Supplies store';
   if ($('q').value.trim()) { search(); return; }
   const c = catOf(h);
-  if (c) { grid(P.filter(x => x.cat === c.id), c.name); $('shop').scrollIntoView(); }
-  else { grid(P, 'Our essentials'); if (h === 'all') $('shop').scrollIntoView(); else if (h === 'faq') $('faq').scrollIntoView(); else if (!h) scrollTo(0, 0); }
+  if (c) { grid(P.filter(x => x.cat === c.id), c.name); if (!quiet) $('shop').scrollIntoView(); }
+  else { grid(P, 'Our essentials'); if (quiet) return; if (h === 'all') $('shop').scrollIntoView(); else if (h === 'faq') $('faq').scrollIntoView(); else if (!h) scrollTo(0, 0); }
 }
 addEventListener('scroll', hdr, {passive: true});
 
@@ -796,7 +814,7 @@ function drawCart() {
   $('count').textContent = lines.reduce((s, [, q]) => s + q, 0);
   $('total').textContent = ced(lines.reduce((s, [p, q]) => s + p.price * q, 0));
   $('items').innerHTML = lines.length ? lines.map(([p, q]) => `<div class="it">
-      <img src="img/cut/${p.imgs[0]}.webp" alt="" style="--c:${COL[p.id]}">
+      <img src="${esc(src(p.imgs[0]))}" alt="" style="--c:${COL[p.id] || '#eef0f4'}">
       <div><h4>${esc(p.name)}</h4><div class="qty"><button data-dec="${p.id}" aria-label="Less">−</button><output>${q}</output><button data-inc="${p.id}" aria-label="More">+</button></div></div>
       <div style="text-align:right;color:var(--ink)"><b>${ced(p.price * q)}</b><br><button class="rm" data-rm="${p.id}">Remove</button></div>
     </div>`).join('') : '<p class="empty">Your cart is empty.</p>';
@@ -826,8 +844,21 @@ document.querySelectorAll('.track').forEach(t => t.addEventListener('keydown', e
 }));
 
 
-addEventListener('hashchange', route);
+addEventListener('hashchange', () => route());
 drawCart(); route();
+(async () => {
+  const cfg = window.MIDZI_SUPABASE || {};
+  if (!cfg.url || !cfg.key) return;
+  try {
+    const r = await fetch(cfg.url + '/rest/v1/products?select=*&active=eq.true&order=sort.asc,name.asc', {headers: {apikey: cfg.key}});
+    if (!r.ok) return;
+    const rows = await r.json(), txt = JSON.stringify(rows);
+    if (txt === localStorage.getItem(PKEY)) return;
+    if (!useRows(rows)) return;
+    try { localStorage.setItem(PKEY, txt); } catch (e) {}
+    drawPop(); drawCart(); if (!document.activeElement || !document.activeElement.closest('#pview')) route(true);
+  } catch (e) {}
+})();
 }
 </script>
 <script>

@@ -111,7 +111,7 @@
 <p class="foot">© 2026 Midzi Supplies. Life made easier.</p>
 <script>
 (() => {
-  const {sb, ready, $, esc, ced, day, PRODUCTS, link, copy, toast, err} = MZ;
+  const {sb, ready, $, esc, ced, day, loadProducts, src, link, copy, toast, err} = MZ;
   const show = id => ['soon', 'auth', 'reset', 'profile', 'dash'].forEach(s => $(s).classList.toggle('hide', s !== id));
   const say = (id, text, ok) => { const m = $(id); m.textContent = text; m.className = 'msg on ' + (ok ? 'ok' : 'bad'); };
   const clear = id => { $(id).className = 'msg'; };
@@ -212,7 +212,8 @@
     $('copymain').onclick = () => copy(main);
     $('sharemain').href = 'https://wa.me/?text=' + encodeURIComponent('Life made easier with Midzi Supplies: car safety, home safety and comfort essentials. Shop here: ' + main);
     $('rate2').textContent = rate + '%';
-    $('plist').innerHTML = PRODUCTS.map(p => `<div class="prow"><img src="img/cut/${p.img}.webp" alt=""><div><h3>${esc(p.name)}</h3><p>${ced(p.price)} · you earn about ${ced(Math.round(p.price * rate) / 100)}</p></div><div class="acts"><button class="btn ol sm" data-copy="${esc(p.id)}">Copy link</button><a class="btn wa sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(p.name + ' from Midzi Supplies, ' + ced(p.price) + ': ' + link(me.code, p.id))}">Share</a></div></div>`).join('');
+    const PRODUCTS = await loadProducts();
+    $('plist').innerHTML = PRODUCTS.map(p => `<div class="prow"><img src="${esc(src(p.img))}" alt=""><div><h3>${esc(p.name)}</h3><p>${ced(p.price)} · you earn about ${ced(Math.round(p.price * rate) / 100)}</p></div><div class="acts"><button class="btn ol sm" data-copy="${esc(p.id)}">Copy link</button><a class="btn wa sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(p.name + ' from Midzi Supplies, ' + ced(p.price) + ': ' + link(me.code, p.id))}">Share</a></div></div>`).join('');
     $('plist').querySelectorAll('[data-copy]').forEach(x => x.onclick = () => copy(link(me.code, x.dataset.copy)));
 
     const [{count: clicks}, {data: sales}] = await Promise.all([

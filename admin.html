@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Midzi affiliates admin</title>
+<title>Midzi Supplies admin</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/aff.css">
-<style>.tabs.wide{max-width:620px}.sel{min-width:200px}.mini{font-size:12px;color:var(--mu)}td .row{gap:6px}</style>
+<style>.tabs.wide{max-width:760px;flex-wrap:wrap;border-radius:22px}.tabs.wide button{min-width:104px}.pimg{width:56px;height:56px;object-fit:contain;background:var(--g1);border-radius:10px;display:block}.phs{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}.ph{position:relative;width:110px}.ph img{width:110px;height:110px;object-fit:contain;background:var(--g1);border-radius:12px;display:block;border:2px solid transparent}.ph.main img{border-color:var(--org)}.ph .b{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}.ph .b button{font-size:12px;padding:4px 8px}.ph .tg{position:absolute;top:6px;left:6px;background:var(--org);color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px}.sp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:8px;margin-bottom:8px}.chk{display:flex;gap:10px;align-items:center;font-weight:600;margin-top:16px}.chk input{width:auto}textarea{min-height:96px;resize:vertical}.up{display:inline-flex;cursor:pointer}.up input{display:none}.dim{opacity:.55}.sel{min-width:200px}.mini{font-size:12px;color:var(--mu)}td .row{gap:6px}</style>
 <script src="js/config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/aff-common.js"></script>
 </head>
 <body>
-<header class="top"><div class="in"><a href="./" aria-label="Midzi Supplies store"><img src="img/midzi-logo-white.png" alt="Midzi Supplies"></a><span class="back">Affiliate admin</span></div></header>
+<header class="top"><div class="in"><a href="./" aria-label="Midzi Supplies store"><img src="img/midzi-logo-white.png" alt="Midzi Supplies"></a><span class="back">Admin</span></div></header>
 <div class="stripe"></div>
 <main><div class="in">
 
@@ -47,14 +47,51 @@
   <section id="noadmin" class="hide"><div class="card" style="max-width:560px"><h2>This login isn't an admin yet</h2><p class="lead" style="margin:0 0 16px">Signed in as <b id="whoami"></b>. Once this login is added as an admin, this page will show the affiliate dashboard.</p><button class="btn ol sm" id="out2">Sign out</button></div></section>
 
   <section id="app" class="hide">
-    <div class="row" style="justify-content:space-between;margin-bottom:18px"><h1>Affiliate admin</h1><div class="row"><button class="btn ol sm" id="refresh">Refresh</button><button class="btn ol sm" id="out">Sign out</button></div></div>
+    <div class="row" style="justify-content:space-between;margin-bottom:18px"><h1>Midzi admin</h1><div class="row"><button class="btn ol sm" id="refresh">Refresh</button><button class="btn ol sm" id="out">Sign out</button></div></div>
     <div class="tabs wide" role="tablist">
-      <button data-t="ov" class="on">Overview</button><button data-t="af">Affiliates <span id="pendn"></span></button><button data-t="sa">Sales</button><button data-t="se">Settings</button>
+      <button data-t="ov" class="on">Overview</button><button data-t="pr">Products</button><button data-t="af">Affiliates <span id="pendn"></span></button><button data-t="sa">Sales</button><button data-t="se">Settings</button>
     </div>
 
     <div data-p="ov">
       <div class="stats" id="ostats"></div>
       <h2>Top affiliates</h2><div class="card tw" id="top"></div>
+    </div>
+
+    <div data-p="pr" class="hide">
+      <div id="plistw">
+        <div class="row" style="justify-content:space-between;margin-bottom:14px"><p class="mini" style="margin:0;max-width:34em">Products here are what shoppers see on midzisupplies.com. Changes show on the store as soon as you save.</p><button class="btn yl" id="padd">Add a product</button></div>
+        <div class="card tw" id="prlist"></div>
+      </div>
+      <form id="fprod" class="card hide" style="max-width:820px" novalidate>
+        <div class="row" style="justify-content:space-between"><h2 id="ph2" style="margin:0">Add a product</h2><button class="btn ol sm" type="button" id="pcancel">Back to products</button></div>
+        <p class="mini" id="plink" style="margin-top:6px"></p>
+        <div class="grid2" style="gap:14px">
+          <div><label for="pname">Product name</label><input id="pname" required maxlength="120"></div>
+          <div class="row" style="gap:14px;align-items:end"><div style="flex:1;min-width:140px"><label for="pcat">Category</label><select id="pcat"><option value="car">Car Safety</option><option value="home-safety">Home Safety</option><option value="comfort">Comfort</option></select></div><div style="flex:1;min-width:120px"><label for="pprice">Price (GH₵)</label><input id="pprice" type="number" min="0" step="0.01" required></div></div>
+        </div>
+        <label>Photos <small>(the first one is the main photo; JPG, PNG or WebP, resized before upload)</small></label>
+        <div class="phs" id="phs"></div>
+        <label class="btn ol sm up" style="margin-top:10px;font-weight:600">Upload photos<input type="file" id="pfile" accept="image/jpeg,image/png,image/webp" multiple></label>
+        <span class="mini" id="pup"></span>
+        <label for="plead">Short description <small>(shown at the top of the product page)</small></label><textarea id="plead" maxlength="600" style="min-height:70px"></textarea>
+        <label for="pcard">Two selling points for the product card <small>(one per line)</small></label><textarea id="pcard" style="min-height:62px"></textarea>
+        <div class="grid2" style="gap:14px">
+          <div><label for="pfeats">Description points <small>(one per line)</small></label><textarea id="pfeats"></textarea></div>
+          <div><label for="pbox">What's in the box <small>(one per line)</small></label><textarea id="pbox"></textarea></div>
+        </div>
+        <label for="puse">Use and care</label><textarea id="puse" maxlength="1200" style="min-height:70px"></textarea>
+        <label>Highlights <small>(up to 3 short boxes on the product page, like "12V" and "tyre inflator")</small></label>
+        <div id="pspecs"></div>
+        <div class="grid2" style="gap:14px">
+          <div><label for="pcolor">Background colour in the cart</label><input id="pcolor" type="color" value="#eef0f4" style="height:48px;padding:4px"></div>
+          <div><label for="psort">Order on the store <small>(smaller numbers show first)</small></label><input id="psort" type="number" step="1" value="100"></div>
+        </div>
+        <label class="chk"><input type="checkbox" id="pactive" checked>Show this product on the store</label>
+        <label class="chk"><input type="checkbox" id="ppop">Show it in the Popular gallery</label>
+        <div id="ppopw" class="hide"><label for="ppophoto">Photo for the Popular gallery</label><select id="ppophoto"></select></div>
+        <div class="row" style="margin-top:22px"><button class="btn yl" type="submit" id="psave">Save product</button><button class="btn ol" type="button" id="pdel">Delete product</button></div>
+        <p class="msg" id="mprod"></p>
+      </form>
     </div>
 
     <div data-p="af" class="hide">
@@ -135,9 +172,9 @@
     if (!session) { show('auth'); return; }
     const {data: admin} = await sb.rpc('is_admin');
     if (!admin) { $('whoami').textContent = session.user.email; show('noadmin'); return; }
-    show('app'); await loadAll();
+    show('app'); await Promise.all([loadAll(), loadProducts()]);
   }
-  $('refresh').onclick = () => loadAll().then(() => toast('Up to date'));
+  $('refresh').onclick = () => Promise.all([loadAll(), loadProducts()]).then(() => toast('Up to date'));
 
   async function loadAll() {
     const [a, s, c, st] = await Promise.all([
@@ -197,6 +234,130 @@
     });
   }
   $('afil').onchange = draw; $('sfil').onchange = draw;
+
+  /* products */
+  const CATN = {car: 'Car Safety', 'home-safety': 'Home Safety', comfort: 'Comfort'};
+  const imgSrc = n => /[\/.]/.test(n) ? n : 'img/cut/' + n + '.webp';
+  const BUCKET = '/storage/v1/object/public/products/';
+  const keyOf = url => url.includes(BUCKET) ? decodeURIComponent(url.split(BUCKET)[1].split('?')[0]) : null;
+  const lines = id => $(id).value.split('\n').map(x => x.trim()).filter(Boolean);
+  const slug = t => t.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50) || 'product';
+  let PR = [], ed = null;
+  async function loadProducts() {
+    const {data, error} = await sb.from('products').select('*').order('sort').order('name');
+    if (error) { $('prlist').innerHTML = `<p class="mini">${esc(err(error))}</p>`; return; }
+    PR = data || []; drawProducts();
+  }
+  function drawProducts() {
+    $('prlist').innerHTML = PR.length ? `<table><thead><tr><th></th><th>Product</th><th>Category</th><th>Price</th><th>On the store</th><th></th></tr></thead><tbody>${PR.map(p => `<tr class="${p.active ? '' : 'dim'}"><td><img class="pimg" src="${esc(imgSrc((p.images || [])[0] || ''))}" alt=""></td><td><b>${esc(p.name)}</b>${p.popular != null ? '<div class="mini">In Popular</div>' : ''}</td><td>${esc(CATN[p.cat] || p.cat)}</td><td>${ced(p.price)}</td><td><span class="pill ${p.active ? 'approved' : 'cancelled'}">${p.active ? 'showing' : 'hidden'}</span></td><td><div class="row"><button class="btn sm" data-ed="${esc(p.id)}">Edit</button><button class="btn sm ol" data-vis="${esc(p.id)}">${p.active ? 'Hide' : 'Show'}</button></div></td></tr>`).join('')}</tbody></table>` : '<p class="mini">No products yet. Add your first one.</p>';
+    $('prlist').querySelectorAll('[data-ed]').forEach(b => b.onclick = () => openEditor(PR.find(p => p.id === b.dataset.ed)));
+    $('prlist').querySelectorAll('[data-vis]').forEach(b => b.onclick = async () => {
+      const p = PR.find(x => x.id === b.dataset.vis); b.disabled = true;
+      const {error} = await sb.from('products').update({active: !p.active}).eq('id', p.id);
+      if (error) { toast(err(error)); b.disabled = false; return; }
+      toast(p.active ? 'Hidden from the store' : 'Showing on the store'); loadProducts();
+    });
+  }
+  function specRows(sp) {
+    const v = [...(sp || []), [], [], []].slice(0, 3);
+    $('pspecs').innerHTML = v.map((x, i) => `<div class="sp"><input id="sb${i}" maxlength="14" placeholder="Big text" value="${esc(x[0] || '')}"><input id="ss${i}" maxlength="30" placeholder="Small text" value="${esc(x[1] || '')}"></div>`).join('');
+  }
+  function drawPhotos() {
+    $('phs').innerHTML = ed.images.length ? ed.images.map((u, i) => `<div class="ph${i === 0 ? ' main' : ''}">${i === 0 ? '<span class="tg">Main</span>' : ''}<img src="${esc(imgSrc(u))}" alt=""><div class="b">${i ? `<button type="button" class="btn ol sm" data-mn="${i}">Make main</button>` : ''}<button type="button" class="btn ol sm" data-rmv="${i}">Remove</button></div></div>`).join('') : '<p class="mini">No photos yet. Upload at least one.</p>';
+    $('phs').querySelectorAll('[data-mn]').forEach(b => b.onclick = () => { const [x] = ed.images.splice(+b.dataset.mn, 1); ed.images.unshift(x); drawPhotos(); });
+    $('phs').querySelectorAll('[data-rmv]').forEach(b => b.onclick = () => { const [x] = ed.images.splice(+b.dataset.rmv, 1); ed.removed.push(x); drawPhotos(); });
+    const cur = $('ppophoto').value || ed.popular_photo || '';
+    const opts = [...new Set([ed.popular_photo, ...ed.images].filter(Boolean))];
+    $('ppophoto').innerHTML = '<option value="">Use the main photo</option>' + opts.map((u, i) => `<option value="${esc(u)}">${ed.images.includes(u) ? 'Photo ' + (ed.images.indexOf(u) + 1) : 'Current gallery photo'}</option>`).join('');
+    $('ppophoto').value = opts.includes(cur) ? cur : '';
+  }
+  function openEditor(p) {
+    const isNew = !p;
+    ed = {id: p ? p.id : null, images: p ? [...(p.images || [])] : [], removed: [], added: [], popular_photo: p ? p.popular_photo : null, popular: p ? p.popular : null};
+    $('ph2').textContent = isNew ? 'Add a product' : 'Edit ' + p.name;
+    $('plink').textContent = isNew ? 'The product gets its own link once you save it.' : 'Product link: ' + MZ.SITE + '/#p-' + p.id;
+    $('pname').value = p ? p.name : ''; $('pcat').value = p ? p.cat : 'car'; $('pprice').value = p ? p.price : '';
+    $('plead').value = p ? p.lead : ''; $('pcard').value = p ? (p.card_feats || []).join('\n') : '';
+    $('pfeats').value = p ? (p.feats || []).join('\n') : ''; $('pbox').value = p ? (p.box || []).join('\n') : ''; $('puse').value = p ? p.usage : '';
+    $('pcolor').value = p ? p.color : '#eef0f4';
+    $('psort').value = p ? p.sort : (PR.reduce((m, x) => Math.max(m, x.sort), 0) + 10);
+    $('pactive').checked = p ? p.active : true; $('ppop').checked = !!(p && p.popular != null); $('ppopw').classList.toggle('hide', !$('ppop').checked);
+    $('ppophoto').value = '';
+    specRows(p ? p.specs : []); drawPhotos(); $('pdel').classList.toggle('hide', isNew); $('pup').textContent = '';
+    $('mprod').className = 'msg';
+    $('plistw').classList.add('hide'); $('fprod').classList.remove('hide'); scrollTo(0, 0);
+  }
+  async function closeEditor(saved) {
+    if (!saved && ed && ed.added.length) await sb.storage.from('products').remove(ed.added.map(keyOf).filter(Boolean));
+    ed = null; $('fprod').classList.add('hide'); $('plistw').classList.remove('hide');
+  }
+  $('padd').onclick = () => openEditor(null);
+  $('pcancel').onclick = () => closeEditor(false);
+  $('ppop').onchange = () => $('ppopw').classList.toggle('hide', !$('ppop').checked);
+
+  async function shrink(file) {
+    const bmp = await createImageBitmap(file);
+    const k = Math.min(1, 1400 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    let b = await new Promise(r => c.toBlob(r, 'image/webp', 0.85));
+    if (!b || b.type !== 'image/webp') b = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85));
+    return b;
+  }
+  $('pfile').onchange = async e => {
+    const files = [...e.target.files]; e.target.value = '';
+    if (!files.length || !ed) return;
+    const folder = ed.id || ('new-' + Date.now().toString(36));
+    ed.folder = ed.folder || folder;
+    for (let i = 0; i < files.length; i++) {
+      $('pup').textContent = `Uploading ${i + 1} of ${files.length}...`;
+      try {
+        const b = await shrink(files[i]);
+        const path = `${ed.id || ed.folder}/${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}.${b.type === 'image/webp' ? 'webp' : 'jpg'}`;
+        const {error} = await sb.storage.from('products').upload(path, b, {contentType: b.type, cacheControl: '31536000'});
+        if (error) throw error;
+        const url = sb.storage.from('products').getPublicUrl(path).data.publicUrl;
+        ed.images.push(url); ed.added.push(url); drawPhotos();
+      } catch (x) { toast('Could not upload ' + files[i].name + ': ' + err(x)); }
+    }
+    $('pup').textContent = '';
+  };
+
+  $('fprod').onsubmit = async e => {
+    e.preventDefault();
+    const name = $('pname').value.trim(), price = Number($('pprice').value);
+    if (name.length < 2) { say('mprod', 'Give the product a name.'); return; }
+    if (!$('pprice').value || !(price >= 0)) { say('mprod', 'Add a price in cedis.'); return; }
+    if (!ed.images.length) { say('mprod', 'Upload at least one photo.'); return; }
+    const specs = [0, 1, 2].map(i => [$('sb' + i).value.trim(), $('ss' + i).value.trim()]).filter(x => x[0]);
+    const pop = $('ppop').checked;
+    const row = {name, cat: $('pcat').value, price, lead: $('plead').value.trim(), card_feats: lines('pcard').slice(0, 2), feats: lines('pfeats'), box: lines('pbox'), usage: $('puse').value.trim(), specs, images: ed.images, color: $('pcolor').value, sort: Math.round(Number($('psort').value) || 100), active: $('pactive').checked,
+      popular: pop ? (ed.popular != null ? ed.popular : PR.reduce((m, x) => Math.max(m, x.popular || 0), 0) + 1) : null,
+      popular_photo: pop ? ($('ppophoto').value || null) : ed.popular_photo};
+    $('psave').disabled = true;
+    let error;
+    if (ed.id) ({error} = await sb.from('products').update(row).eq('id', ed.id));
+    else {
+      let id = slug(name), n = 1;
+      while (PR.some(p => p.id === id)) id = slug(name).slice(0, 46) + '-' + (++n);
+      ({error} = await sb.from('products').insert({id, ...row}));
+    }
+    $('psave').disabled = false;
+    if (error) { say('mprod', err(error)); return; }
+    const gone = ed.removed.map(keyOf).filter(Boolean);
+    if (gone.length) await sb.storage.from('products').remove(gone);
+    toast('Saved. It\'s on the store now.'); await closeEditor(true); loadProducts();
+  };
+  $('pdel').onclick = async () => {
+    if (!ed || !ed.id) return;
+    const p = PR.find(x => x.id === ed.id);
+    if (!confirm(`Delete "${p.name}" from the store? This can't be undone. To take it off the store for now, use Hide instead.`)) return;
+    const {error} = await sb.from('products').delete().eq('id', ed.id);
+    if (error) { say('mprod', err(error)); return; }
+    const keys = [...ed.images, ...ed.removed, p.popular_photo || ''].map(keyOf).filter(Boolean);
+    if (keys.length) await sb.storage.from('products').remove(keys);
+    toast('Product deleted'); ed.added = []; await closeEditor(true); loadProducts();
+  };
 
   $('fsale').onsubmit = async e => {
     e.preventDefault();

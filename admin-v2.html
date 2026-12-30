@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Midzi affiliates admin</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/aff.css">
+<style>.tabs.wide{max-width:620px}.sel{min-width:200px}.mini{font-size:12px;color:var(--mu)}td .row{gap:6px}</style>
+<script src="js/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/aff-common.js"></script>
+</head>
+<body>
+<header class="top"><div class="in"><a href="./" aria-label="Midzi Supplies store"><img src="img/midzi-logo-white.png" alt="Midzi Supplies"></a><span class="back">Affiliate admin</span></div></header>
+<div class="stripe"></div>
+<main><div class="in">
+
+  <section id="soon" class="hide"><h1>Affiliate admin</h1><p class="lead">The affiliate database isn't connected yet.</p></section>
+
+  <section id="auth" class="hide">
+    <div class="card" style="max-width:460px">
+      <h2 id="authh">Admin sign in</h2>
+      <form id="fin">
+        <label for="iemail">Email</label><input id="iemail" type="email" required autocomplete="email">
+        <label for="ipass">Password</label><input id="ipass" type="password" required minlength="8" autocomplete="current-password">
+        <button class="btn full" type="submit" id="inbtn">Sign in</button>
+        <button class="linkbtn" type="button" id="forgot">Forgot your password?</button><br>
+        <button class="linkbtn" type="button" id="mk">First time here? Create your admin login</button>
+        <p class="msg" id="min"></p>
+      </form>
+    </div>
+  </section>
+
+  <section id="reset" class="hide">
+    <div class="card" style="max-width:460px">
+      <h2>Set a new admin password</h2>
+      <form id="freset"><label for="rpass">New password <small>(at least 8 characters)</small></label><input id="rpass" type="password" required minlength="8" autocomplete="new-password">
+      <button class="btn full" type="submit">Save password</button><p class="msg" id="mreset"></p></form>
+    </div>
+  </section>
+
+  <section id="noadmin" class="hide"><div class="card" style="max-width:560px"><h2>This login isn't an admin yet</h2><p class="lead" style="margin:0 0 16px">Signed in as <b id="whoami"></b>. Once this login is added as an admin, this page will show the affiliate dashboard.</p><button class="btn ol sm" id="out2">Sign out</button></div></section>
+
+  <section id="app" class="hide">
+    <div class="row" style="justify-content:space-between;margin-bottom:18px"><h1>Affiliate admin</h1><div class="row"><button class="btn ol sm" id="refresh">Refresh</button><button class="btn ol sm" id="out">Sign out</button></div></div>
+    <div class="tabs wide" role="tablist">
+      <button data-t="ov" class="on">Overview</button><button data-t="af">Affiliates <span id="pendn"></span></button><button data-t="sa">Sales</button><button data-t="se">Settings</button>
+    </div>
+
+    <div data-p="ov">
+      <div class="stats" id="ostats"></div>
+      <h2>Top affiliates</h2><div class="card tw" id="top"></div>
+    </div>
+
+    <div data-p="af" class="hide">
+      <div class="row" style="margin-bottom:14px"><label for="afil" style="margin:0">Show</label><select id="afil" style="width:auto"><option value="all">Everyone</option><option value="pending">Waiting for approval</option><option value="approved">Approved</option><option value="suspended">On hold</option></select></div>
+      <div class="card tw" id="aflist"></div>
+    </div>
+
+    <div data-p="sa" class="hide">
+      <div class="card" style="margin-bottom:22px">
+        <h2>Record a WhatsApp order</h2>
+        <p class="mini" style="margin-top:-8px">Use the referral code in the customer's WhatsApp message. Commission is only counted once the order is marked paid.</p>
+        <form id="fsale">
+          <div class="grid2" style="gap:14px">
+            <div><label for="scode">Affiliate</label><select id="scode" class="sel" required></select></div>
+            <div><label for="samount">Order total (GH₵)</label><input id="samount" type="number" min="1" step="0.01" required></div>
+            <div><label for="sitems">What they ordered</label><input id="sitems" required maxlength="500" placeholder="1 x Fire blanket"></div>
+            <div><label for="scust">Customer <small>(name or number, optional)</small></label><input id="scust" maxlength="120"></div>
+            <div><label for="sstat">Status</label><select id="sstat"><option value="pending">Not paid yet</option><option value="paid">Paid</option></select></div>
+          </div>
+          <button class="btn yl" type="submit" style="margin-top:18px">Save order</button><p class="msg" id="msale"></p>
+        </form>
+      </div>
+      <div class="row" style="margin-bottom:14px"><label for="sfil" style="margin:0">Show</label><select id="sfil" style="width:auto"><option value="all">All orders</option><option value="pending">Not paid yet</option><option value="paid">Paid</option><option value="owed">Commission owed</option><option value="cancelled">Cancelled</option></select></div>
+      <div class="card tw" id="salist"></div>
+    </div>
+
+    <div data-p="se" class="hide">
+      <form id="fset" class="card" style="max-width:460px">
+        <h2>Commission rate</h2>
+        <label for="rate">Percent of each paid order</label><input id="rate" type="number" min="0" max="100" step="0.5" required>
+        <p class="mini" style="margin-top:8px">A new rate applies to orders you mark paid from now on. Orders already paid keep their rate.</p>
+        <button class="btn full" type="submit">Save rate</button><p class="msg" id="mset"></p>
+      </form>
+    </div>
+  </section>
+
+</div></main>
+<script>
+(() => {
+  const {sb, ready, $, esc, ced, day, toast, err} = MZ;
+  const show = id => ['soon', 'auth', 'reset', 'noadmin', 'app'].forEach(s => $(s).classList.toggle('hide', s !== id));
+  const say = (id, text, ok) => { const m = $(id); m.textContent = text; m.className = 'msg on ' + (ok ? 'ok' : 'bad'); };
+  if (!ready) { show('soon'); return; }
+
+  let creating = false;
+  $('mk').onclick = () => { creating = !creating; $('authh').textContent = creating ? 'Create your admin login' : 'Admin sign in'; $('inbtn').textContent = creating ? 'Create login' : 'Sign in'; $('mk').textContent = creating ? 'Already have a login? Sign in' : 'First time here? Create your admin login'; $('ipass').autocomplete = creating ? 'new-password' : 'current-password'; };
+  $('fin').onsubmit = async e => {
+    e.preventDefault();
+    const email = $('iemail').value.trim(), password = $('ipass').value;
+    const r = creating ? await sb.auth.signUp({email, password, options: {emailRedirectTo: location.origin + location.pathname}}) : await sb.auth.signInWithPassword({email, password});
+    if (r.error) { say('min', err(r.error)); return; }
+    if (creating && !r.data.session) { say('min', 'Check your email to confirm this login, then sign in.', true); return; }
+    start();
+  };
+  $('forgot').onclick = async () => {
+    const email = $('iemail').value.trim();
+    if (!email) { say('min', 'Type your email above first.'); return; }
+    const {error} = await sb.auth.resetPasswordForEmail(email, {redirectTo: location.origin + location.pathname});
+    error ? say('min', err(error)) : say('min', 'If that email has a login, a reset link is on its way. Open it on this device.', true);
+  };
+  $('freset').onsubmit = async e => {
+    e.preventDefault();
+    const {error} = await sb.auth.updateUser({password: $('rpass').value});
+    if (error) { say('mreset', err(error)); return; }
+    history.replaceState(null, '', location.pathname); toast('Password saved'); start();
+  };
+  const signout = async () => { await sb.auth.signOut(); show('auth'); };
+  $('out').onclick = signout; $('out2').onclick = signout;
+
+  document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
+    document.querySelectorAll('[data-t]').forEach(x => x.classList.toggle('on', x === b));
+    document.querySelectorAll('[data-p]').forEach(p => p.classList.toggle('hide', p.dataset.p !== b.dataset.t));
+  });
+
+  let A = [], S = [], C = {}, rate = 10;
+  async function start() {
+    const {data: {session}} = await sb.auth.getSession();
+    if (!session) { show('auth'); return; }
+    const {data: admin} = await sb.rpc('is_admin');
+    if (!admin) { $('whoami').textContent = session.user.email; show('noadmin'); return; }
+    show('app'); await loadAll();
+  }
+  $('refresh').onclick = () => loadAll().then(() => toast('Up to date'));
+
+  async function loadAll() {
+    const [a, s, c, st] = await Promise.all([
+      sb.from('affiliates').select('*').order('created_at', {ascending: false}),
+      sb.from('sales').select('*').order('created_at', {ascending: false}).limit(2000),
+      sb.from('clicks').select('code').limit(50000),
+      sb.from('settings').select('commission_rate').eq('id', 1).maybeSingle()
+    ]);
+    if (a.error) { toast(err(a.error)); return; }
+    A = a.data || []; S = s.data || []; C = {};
+    (c.data || []).forEach(r => C[r.code] = (C[r.code] || 0) + 1);
+    rate = st.data ? Number(st.data.commission_rate) : 10; $('rate').value = rate;
+    draw();
+  }
+
+  const per = af => {
+    const mine = S.filter(s => s.affiliate_id === af.id), paid = mine.filter(s => s.status === 'paid');
+    const earned = paid.reduce((t, s) => t + Number(s.commission), 0), out = paid.filter(s => s.commission_paid).reduce((t, s) => t + Number(s.commission), 0);
+    return {clicks: C[af.code] || 0, orders: mine.filter(s => s.status !== 'cancelled').length, paid: paid.length, sales: paid.reduce((t, s) => t + Number(s.amount), 0), earned, owed: earned - out};
+  };
+  const nameOf = id => (A.find(a => a.id === id) || {}).full_name || '';
+
+  function draw() {
+    const pend = A.filter(a => a.status === 'pending').length;
+    $('pendn').textContent = pend ? '(' + pend + ')' : '';
+    const paid = S.filter(s => s.status === 'paid');
+    const earned = paid.reduce((t, s) => t + Number(s.commission), 0), out = paid.filter(s => s.commission_paid).reduce((t, s) => t + Number(s.commission), 0);
+    $('ostats').innerHTML = [
+      [A.length, 'Affiliates'], [pend, 'Waiting for approval'], [Object.values(C).reduce((t, n) => t + n, 0), 'Link clicks'], [S.filter(s => s.status === 'pending').length, 'Orders not paid yet'],
+      [paid.length, 'Paid orders'], [ced(paid.reduce((t, s) => t + Number(s.amount), 0)), 'Paid sales'], [ced(earned - out), 'Commission owed'], [ced(out), 'Commission paid out']
+    ].map(([v, l]) => `<div class="stat"><b>${esc(v)}</b><span>${l}</span></div>`).join('');
+
+    const ranked = A.filter(a => a.status === 'approved').map(a => ({a, p: per(a)})).sort((x, y) => y.p.sales - x.p.sales || y.p.clicks - x.p.clicks).slice(0, 10);
+    $('top').innerHTML = ranked.length ? `<table><thead><tr><th>Affiliate</th><th>Code</th><th>Clicks</th><th>Paid orders</th><th>Paid sales</th><th>Owed</th></tr></thead><tbody>${ranked.map(({a, p}) => `<tr><td>${esc(a.full_name)}</td><td>${esc(a.code)}</td><td>${p.clicks}</td><td>${p.paid}</td><td>${ced(p.sales)}</td><td>${ced(p.owed)}</td></tr>`).join('')}</tbody></table>` : '<p class="mini">No approved affiliates yet.</p>';
+
+    const f = $('afil').value;
+    const list = A.filter(a => f === 'all' || a.status === f).sort((x, y) => (y.status === 'pending') - (x.status === 'pending'));
+    $('aflist').innerHTML = list.length ? `<table><thead><tr><th>Affiliate</th><th>Contact</th><th>Code</th><th>Status</th><th>Clicks</th><th>Paid orders</th><th>Paid sales</th><th>Owed</th><th></th></tr></thead><tbody>${list.map(a => { const p = per(a); const wa = String(a.phone).replace(/[^0-9]/g, '').replace(/^0/, '233'); return `<tr><td><b>${esc(a.full_name)}</b><div class="mini">Joined ${day(a.created_at)}</div></td><td><a href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">${esc(a.phone)}</a><div class="mini">${esc(a.email || '')}${a.momo_number ? '<br>MoMo ' + esc(a.momo_number) : ''}</div></td><td>${esc(a.code)}</td><td><span class="pill ${esc(a.status)}">${a.status === 'suspended' ? 'on hold' : esc(a.status)}</span></td><td>${p.clicks}</td><td>${p.paid}</td><td>${ced(p.sales)}</td><td>${ced(p.owed)}</td><td><div class="row">${a.status !== 'approved' ? `<button class="btn sm yl" data-st="approved" data-id="${a.id}">Approve</button>` : ''}${a.status !== 'suspended' ? `<button class="btn sm ol" data-st="suspended" data-id="${a.id}">Put on hold</button>` : ''}</div></td></tr>`; }).join('')}</tbody></table>` : '<p class="mini">Nobody here yet.</p>';
+    $('aflist').querySelectorAll('[data-st]').forEach(b => b.onclick = async () => {
+      b.disabled = true;
+      const {error} = await sb.from('affiliates').update({status: b.dataset.st}).eq('id', b.dataset.id);
+      if (error) { toast(err(error)); b.disabled = false; return; }
+      toast(b.dataset.st === 'approved' ? 'Approved' : 'Put on hold'); loadAll();
+    });
+
+    $('scode').innerHTML = '<option value="">Choose by code</option>' + A.filter(a => a.status === 'approved').sort((x, y) => x.code.localeCompare(y.code)).map(a => `<option value="${a.id}">${esc(a.code)} · ${esc(a.full_name)}</option>`).join('');
+
+    const sf = $('sfil').value;
+    const sl = S.filter(s => sf === 'all' || (sf === 'owed' ? s.status === 'paid' && !s.commission_paid : s.status === sf));
+    $('salist').innerHTML = sl.length ? `<table><thead><tr><th>Date</th><th>Affiliate</th><th>Order</th><th>Amount</th><th>Status</th><th>Commission</th><th></th></tr></thead><tbody>${sl.map(s => `<tr><td>${day(s.created_at)}</td><td>${esc(nameOf(s.affiliate_id))}<div class="mini">${esc(s.code)}</div></td><td>${esc(s.items)}${s.customer ? '<div class="mini">' + esc(s.customer) + '</div>' : ''}</td><td>${ced(s.amount)}</td><td><span class="pill ${esc(s.status)}">${s.status === 'pending' ? 'not paid' : esc(s.status)}</span></td><td>${s.status === 'paid' ? ced(s.commission) + '<div class="mini">' + esc(s.commission_rate) + '% · ' + (s.commission_paid ? 'paid out' : 'owed') + '</div>' : '·'}</td><td><div class="row">${s.status === 'pending' ? `<button class="btn sm yl" data-s="${s.id}" data-f="status" data-v="paid">Mark paid</button><button class="btn sm ol" data-s="${s.id}" data-f="status" data-v="cancelled">Cancel</button>` : ''}${s.status === 'paid' ? (s.commission_paid ? `<button class="btn sm ol" data-s="${s.id}" data-f="commission_paid" data-v="false">Undo payout</button>` : `<button class="btn sm" data-s="${s.id}" data-f="commission_paid" data-v="true">Commission paid</button>`) : ''}${s.status === 'cancelled' ? `<button class="btn sm ol" data-s="${s.id}" data-f="status" data-v="pending">Reopen</button>` : ''}</div></td></tr>`).join('')}</tbody></table>` : '<p class="mini">No orders here yet.</p>';
+    $('salist').querySelectorAll('[data-s]').forEach(b => b.onclick = async () => {
+      b.disabled = true;
+      const v = b.dataset.v === 'true' ? true : b.dataset.v === 'false' ? false : b.dataset.v;
+      const {error} = await sb.from('sales').update({[b.dataset.f]: v}).eq('id', b.dataset.s);
+      if (error) { toast(err(error)); b.disabled = false; return; }
+      toast('Saved'); loadAll();
+    });
+  }
+  $('afil').onchange = draw; $('sfil').onchange = draw;
+
+  $('fsale').onsubmit = async e => {
+    e.preventDefault();
+    const row = {affiliate_id: $('scode').value, amount: Number($('samount').value), items: $('sitems').value.trim(), customer: $('scust').value.trim() || null, status: $('sstat').value};
+    const {error} = await sb.from('sales').insert(row);
+    if (error) { say('msale', err(error)); return; }
+    say('msale', 'Order saved', true); e.target.reset(); loadAll();
+  };
+  $('fset').onsubmit = async e => {
+    e.preventDefault();
+    const {error} = await sb.from('settings').update({commission_rate: Number($('rate').value), updated_at: new Date().toISOString()}).eq('id', 1);
+    error ? say('mset', err(error)) : (say('mset', 'Saved', true), loadAll());
+  };
+
+  sb.auth.onAuthStateChange(ev => { if (ev === 'PASSWORD_RECOVERY') show('reset'); });
+  if (/type=recovery/.test(location.hash)) show('reset'); else start();
+})();
+</script>
+</body>
+</html>

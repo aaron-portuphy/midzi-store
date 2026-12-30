@@ -18,6 +18,16 @@ window.MZ = (() => {
     {id: 'seat-pillows', name: 'Car lumbar support and headrest', price: 133, img: 'pillows'},
     {id: 'door-sill-protector', name: 'Door sill protector bar', price: 38, img: 'tape'}
   ];
+  const src = n => /[\/.]/.test(n) ? n : 'img/cut/' + n + '.webp';
+  // Live product list from the product manager, falling back to the list above.
+  const loadProducts = async () => {
+    if (!sb) return PRODUCTS;
+    try {
+      const {data, error} = await sb.from('products').select('id,name,price,images,active,sort').eq('active', true).order('sort').order('name');
+      if (error || !data || !data.length) return PRODUCTS;
+      return data.map(r => ({id: r.id, name: r.name, price: Number(r.price), img: (r.images || [])[0] || ''}));
+    } catch (e) { return PRODUCTS; }
+  };
   const link = (code, pid) => SITE + '/?ref=' + encodeURIComponent(code) + (pid ? '#p-' + pid : '');
   const toast = msg => {
     let t = $('toast');
@@ -30,5 +40,5 @@ window.MZ = (() => {
     toast('Copied');
   };
   const err = e => (e && (e.message || e.error_description)) || 'Something went wrong. Please try again.';
-  return {sb, ready, $, esc, ced, day, SITE, PRODUCTS, link, copy, toast, err};
+  return {sb, ready, $, esc, ced, day, SITE, PRODUCTS, loadProducts, src, link, copy, toast, err};
 })();
