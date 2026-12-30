@@ -69,7 +69,7 @@ begin
   end if;
   if new.id is null then raise exception 'not signed in'; end if;
   loop
-    c := 'MZ' || upper(substr(encode(gen_random_bytes(4), 'hex'), 1, 6));
+    c := 'MZ' || upper(substr(md5(gen_random_uuid()::text), 1, 6));
     exit when not exists (select 1 from public.affiliates where code = c);
   end loop;
   new.code := c;
@@ -175,3 +175,14 @@ create policy sales_admin_upd on public.sales for update using (public.is_admin(
 
 grant execute on function public.track_click(text, text) to anon, authenticated;
 grant execute on function public.is_admin() to anon, authenticated;
+
+-- Table access for the website (newer Supabase projects grant nothing by default;
+-- the rules above still decide which rows each person can see or change).
+grant usage on schema public to anon, authenticated;
+grant select on public.settings to anon, authenticated;
+grant update on public.settings to authenticated;
+grant select on public.admins to authenticated;
+grant select, insert, update on public.affiliates to authenticated;
+grant select on public.clicks to authenticated;
+grant select, insert, update on public.sales to authenticated;
+grant usage on all sequences in schema public to authenticated;
